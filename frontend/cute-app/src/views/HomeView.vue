@@ -1,5 +1,5 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { useCoupleStore } from '../stores/couple.js';
 
@@ -8,15 +8,30 @@ const store = useCoupleStore();
 
 const MOOD_MAP = {
   happy: { label: 'Heureux', emoji: '😊' },
-  hug: { label: 'Câlin', emoji: '🤗' },
+  love: { label: 'Amoureux(se)', emoji: '😍' },
   proud: { label: 'Fier', emoji: '✨' },
   tired: { label: 'Fatigué', emoji: '😴' },
   sad: { label: 'Triste', emoji: '🥺' },
+  motivated: { label: 'Motivé(e)', emoji: '⚡' },
+  nostalgic: { label: 'Nostalgique', emoji: '🥹' },
+  stressed: { label: 'Stréssé(e)', emoji: '🌪️' },
+  missing: { label: 'En manque', emoji: '💌' },
+  hungry: { label: 'Affamé(e)', emoji: '🥐' },
+  sick: { label: 'Malade', emoji: '🍵' },
   angry: { label: 'Énervé', emoji: '😤' },
+
 };
 
 const sendingLove = ref(false);
 const lovePulse = ref('');
+
+const todayLabel = computed(() =>
+  new Date().toLocaleDateString('fr-FR', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  })
+);
 
 function moodMeta(moodKey) {
   return MOOD_MAP[moodKey] || MOOD_MAP.happy;
@@ -47,7 +62,7 @@ async function handleLoveClick() {
   sendingLove.value = true;
   try {
     const res = await store.triggerLove();
-    lovePulse.value = `❤️ Je t'aime envoyé par ${res.sender_name}`;
+    lovePulse.value = `Envoyé par ${res.sender_name} ♥`;
     setTimeout(() => {
       lovePulse.value = '';
     }, 2500);
@@ -63,111 +78,122 @@ function handleSwitchUser() {
 </script>
 
 <template>
-  <div class="space-y-4">
-    <!-- En-tête -->
-    <header class="flex items-center justify-between pt-1">
+  <div class="space-y-5">
+    <!-- En-tête éditorial façon une de carnet -->
+    <header class="border-b-[1.5px] border-stone-800 pb-3 flex items-end justify-between gap-3">
       <div>
-        <h1 class="text-2xl font-extrabold tracking-tight text-stone-800">
+        <p class="font-mono text-[11px] uppercase tracking-widest text-stone-500">
+          {{ todayLabel }}
+        </p>
+        <h1 class="text-3xl font-serif italic font-bold tracking-tight text-stone-900 mt-0.5">
           {{ store.config.app_title }}
         </h1>
-        <p class="text-xs text-stone-500">
-          Profil actif :
-          <span class="font-semibold text-rose-600">
-            {{ store.currentUser?.display_name || store.activeSlug }}
-          </span>
-        </p>
       </div>
 
-      <button
-        type="button"
-        @click="handleSwitchUser"
-        class="text-xs font-medium px-3.5 py-1.5 rounded-full bg-white text-stone-600 border border-rose-100 hover:bg-rose-50 transition cursor-pointer"
-      >
-        Changer
-      </button>
+      <div class="text-right shrink-0">
+        <p class="font-mono text-[11px] text-stone-600">
+          {{ store.currentUser?.display_name || store.activeSlug }}
+        </p>
+        <button
+          type="button"
+          @click="handleSwitchUser"
+          class="font-mono text-[11px] underline underline-offset-4 text-stone-500 hover:text-stone-900 cursor-pointer"
+        >
+          changer
+        </button>
+      </div>
     </header>
 
     <p
       v-if="store.error"
-      class="text-sm text-rose-700 bg-rose-100 border border-rose-200 px-4 py-3 rounded-2xl"
+      class="font-mono text-xs text-rose-900 bg-rose-100 border border-rose-800 px-3.5 py-2.5"
     >
       {{ store.error }}
     </p>
 
-    <!-- Humeur actuelle du partenaire -->
-    <section v-if="store.partnerUser" class="home-card space-y-2.5">
-      <div class="flex items-center justify-between">
-        <span class="home-section-label">
-          Humeur de {{ store.partnerUser.display_name }}
-        </span>
-        <span v-if="store.partnerUser.mood_updated_at" class="text-[11px] text-stone-400">
+    <!-- Fiche d'humeur du partenaire -->
+    <section v-if="store.partnerUser" class="journal-sheet">
+      <div class="flex items-center justify-between gap-2 mb-3">
+        <span class="journal-stamp">État de {{ store.partnerUser.display_name }}</span>
+        <span v-if="store.partnerUser.mood_updated_at" class="font-mono text-[11px] text-stone-400">
           {{ formatDateTime(store.partnerUser.mood_updated_at) }}
         </span>
       </div>
 
-      <div class="flex items-center gap-3.5 rounded-2xl bg-rose-50/70 p-3.5 border border-rose-100/70">
-        <span class="text-3xl leading-none">{{ moodMeta(store.partnerUser.mood).emoji }}</span>
-        <div class="min-w-0">
-          <p class="font-bold text-stone-800 text-sm">
+      <div class="flex items-start gap-4">
+        <span class="text-4xl leading-none pt-0.5">
+          {{ moodMeta(store.partnerUser.mood).emoji }}
+        </span>
+        <div class="min-w-0 flex-1">
+          <p class="font-serif text-xl font-bold text-stone-900">
             {{ moodMeta(store.partnerUser.mood).label }}
           </p>
-          <p v-if="store.partnerUser.mood_note" class="text-xs text-stone-600 mt-0.5 break-words">
+          <p
+            v-if="store.partnerUser.mood_note"
+            class="mt-1.5 font-serif italic text-sm text-stone-700 leading-relaxed break-words"
+          >
             « {{ store.partnerUser.mood_note }} »
           </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Rappel compact de mon humeur actuelle -->
-    <section v-if="store.currentUser" class="home-card flex items-center justify-between gap-3 py-3.5">
-      <div class="flex items-center gap-3 min-w-0">
-        <span class="text-2xl leading-none">{{ moodMeta(store.currentUser.mood).emoji }}</span>
-        <div class="min-w-0">
-          <p class="text-xs text-stone-400">Mon humeur actuelle</p>
-          <p class="text-sm font-semibold text-stone-800 truncate">
-            {{ moodMeta(store.currentUser.mood).label }}
-            <span v-if="store.currentUser.mood_note" class="font-normal text-stone-500">
-              — « {{ store.currentUser.mood_note }} »
-            </span>
+          <p v-else class="mt-1 font-mono text-xs text-stone-400">
+            Aucun mot laissé aujourd’hui.
           </p>
         </div>
       </div>
 
-      <RouterLink
-        to="/us"
-        class="shrink-0 text-xs font-semibold text-rose-600 hover:text-rose-700 px-3 py-1.5 rounded-full bg-rose-50 border border-rose-100"
-      >
-        Modifier
-      </RouterLink>
+      <div class="journal-divider" />
+
+      <!-- Rappel discret de ma propre humeur -->
+      <div v-if="store.currentUser" class="flex items-center justify-between gap-2 text-xs">
+        <p class="text-stone-600 truncate">
+          <span class="font-mono uppercase text-[10px] text-stone-400 mr-1.5">Moi :</span>
+          <span>{{ moodMeta(store.currentUser.mood).emoji }} {{ moodMeta(store.currentUser.mood).label }}</span>
+          <span v-if="store.currentUser.mood_note" class="italic text-stone-500">
+            — {{ store.currentUser.mood_note }}
+          </span>
+        </p>
+        <RouterLink
+          to="/us"
+          class="font-mono text-[11px] uppercase tracking-wider shrink-0 underline underline-offset-4 text-stone-800 hover:text-rose-600"
+        >
+          éditer
+        </RouterLink>
+      </div>
     </section>
 
-    <!-- Envoi des Je t'aime -->
-    <section class="home-card text-center space-y-3">
+    <!-- Bloc signal Je t'aime -->
+    <section class="journal-sheet space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="journal-stamp">Signal quotidien</span>
+        <span class="font-mono text-xs text-stone-500">
+          n° {{ store.love.total }}
+        </span>
+      </div>
+
       <button
         type="button"
         :disabled="sendingLove"
         @click="handleLoveClick"
-        class="love-btn"
+        class="love-trigger"
       >
-        {{ sendingLove ? 'Envoi...' : '❤️ Je t’aime' }}
+        {{ sendingLove ? 'Envoi en cours...' : '♥ Envoyer un Je t’aime' }}
       </button>
 
-      <div class="min-h-[1.25rem] flex items-center justify-center">
-        <p v-if="lovePulse" class="love-toast text-sm font-bold text-rose-600">
+      <div class="min-h-[1.5rem] flex items-center justify-center">
+        <p
+          v-if="lovePulse"
+          class="love-note-pop font-serif italic font-bold text-base text-rose-600"
+        >
           {{ lovePulse }}
         </p>
       </div>
 
-      <div class="pt-2 border-t border-rose-100 text-xs text-stone-500 flex items-center justify-between">
-        <span v-if="store.love.last">
-          Dernier : <strong class="text-stone-700">{{ store.love.last.sender_name }}</strong>
-          ({{ formatDateTime(store.love.last.created_at) }})
-        </span>
-        <span v-else>Aucun envoi récent</span>
-        <span>
-          Total : <strong class="text-rose-600">{{ store.love.total }}</strong>
-        </span>
-      </div>
+      <p
+        v-if="store.love.last"
+        class="border-t border-stone-200 pt-2.5 font-mono text-[11px] text-stone-500 flex items-center justify-between"
+      >
+        <span>Dernier : {{ store.love.last.sender_name }}</span>
+        <span>{{ formatDateTime(store.love.last.created_at) }}</span>
+      </p>
     </section>
   </div>
 </template>

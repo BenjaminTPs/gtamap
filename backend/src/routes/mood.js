@@ -3,7 +3,7 @@ import pool from '../config/db.js';
 
 const router = Router();
 
-const ALLOWED_MOODS = ['happy', 'tired', 'sad', 'angry', 'proud', 'hug'];
+const ALLOWED_MOODS = ['happy', 'tired', 'sad', 'angry', 'proud', 'love', 'nostalgic', 'motivated', 'sick', 'stressed', 'missing', 'hungry'];
 
 router.post('/mood', async (req, res) => {
   const { slug, mood, mood_note } = req.body;

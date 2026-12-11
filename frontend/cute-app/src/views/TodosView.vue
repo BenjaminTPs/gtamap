@@ -1,16 +1,20 @@
 <script setup>
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useCoupleStore } from '../stores/couple.js';
 
 const store = useCoupleStore();
 const newTitle = ref('');
 const adding = ref(false);
 
+const remainingCount = computed(
+  () => store.todos.filter((t) => !t.is_done).length
+);
+
 onMounted(async () => {
   try {
     await store.fetchTodos();
   } catch {
-    // Erreur gérée dans store.error
+    // Géré dans store.error
   }
 });
 
@@ -38,71 +42,99 @@ async function handleDelete(id) {
 
 <template>
   <div class="space-y-5">
-    <header>
-      <h1 class="text-xl font-bold text-stone-800">Idées</h1>
-      <p class="text-xs text-stone-500">Nos idées, sorties et projets communs</p>
+    <!-- En-tête éditorial -->
+    <header class="border-b-[1.5px] border-stone-800 pb-3 flex items-end justify-between gap-2">
+      <div>
+        <p class="font-mono text-[11px] uppercase tracking-widest text-stone-500">
+          Liste partagée
+        </p>
+        <h1 class="text-3xl font-serif italic font-bold tracking-tight text-stone-900 mt-0.5">
+          À faire
+        </h1>
+      </div>
+
+      <span class="font-mono text-xs text-stone-600">
+        {{ remainingCount }} restant{{ remainingCount > 1 ? 's' : '' }}
+      </span>
     </header>
 
+    <!-- Ajout rapide -->
     <form @submit.prevent="handleAddTodo" class="flex gap-2">
       <input
         v-model="newTitle"
         type="text"
         maxlength="200"
-        placeholder="Ajouter une idée..."
-        class="flex-1 px-4 py-3 text-sm bg-white rounded-2xl border border-rose-200 focus:outline-none focus:border-rose-400"
+        placeholder="Nouvelle idée, sortie, projet..."
+        class="journal-input flex-1"
       />
       <button
         type="submit"
         :disabled="adding || !newTitle.trim()"
-        class="px-4 py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 disabled:opacity-40 text-white text-sm font-semibold transition"
+        class="px-4 py-2.5 border-[1.5px] border-stone-900 bg-rose-500 text-white font-mono text-xs uppercase tracking-wider font-semibold hover:bg-rose-600 disabled:opacity-40 cursor-pointer shrink-0"
       >
-        Ajouter
+        + Noter
       </button>
     </form>
 
-    <p v-if="store.error" class="text-sm text-rose-600 bg-rose-100/70 px-4 py-2.5 rounded-2xl">
+    <p
+      v-if="store.error"
+      class="font-mono text-xs text-rose-900 bg-rose-100 border border-rose-800 px-3.5 py-2.5"
+    >
       {{ store.error }}
     </p>
 
-    <div v-if="store.todos.length === 0 && !store.loading" class="text-center py-10 text-sm text-stone-400">
-      Aucune idée pour le moment. Ajoutez la première !
-    </div>
-
-    <ul class="space-y-2.5">
-      <li
-        v-for="todo in store.todos"
-        :key="todo.id"
-        class="bg-white rounded-2xl px-4 py-3 border border-rose-100 flex items-center justify-between gap-3"
+    <!-- Feuille de notes -->
+    <section class="journal-sheet p-0 overflow-hidden">
+      <div
+        v-if="store.todos.length === 0 && !store.loading"
+        class="p-6 text-center font-serif italic text-sm text-stone-400"
       >
-        <label class="flex items-start gap-3 flex-1 cursor-pointer select-none">
-          <input
-            type="checkbox"
-            :checked="Boolean(todo.is_done)"
-            @change="handleToggle(todo)"
-            class="mt-1 h-4 w-4 accent-rose-500 rounded"
-          />
-          <div class="min-w-0">
-            <p
-              class="text-sm font-medium break-words"
-              :class="todo.is_done ? 'line-through text-stone-400' : 'text-stone-800'"
-            >
-              {{ todo.title }}
-            </p>
-            <p v-if="todo.created_by_name" class="text-[11px] text-stone-400 mt-0.5">
-              Ajouté par {{ todo.created_by_name }}
-            </p>
-          </div>
-        </label>
+        Page vierge — ajoutez votre première envie.
+      </div>
 
-        <button
-          type="button"
-          @click="handleDelete(todo.id)"
-          aria-label="Supprimer"
-          class="text-xs text-stone-400 hover:text-rose-600 px-2 py-1 transition"
+      <ul v-else class="divide-y divide-dashed divide-stone-300">
+        <li
+          v-for="todo in store.todos"
+          :key="todo.id"
+          class="px-4 py-3.5 flex items-start justify-between gap-3 hover:bg-amber-50/30 transition-colors"
         >
-          ✕
-        </button>
-      </li>
-    </ul>
+          <label class="flex items-start gap-3 flex-1 cursor-pointer select-none min-w-0">
+            <input
+              type="checkbox"
+              :checked="Boolean(todo.is_done)"
+              @change="handleToggle(todo)"
+              class="mt-1 h-4 w-4 accent-stone-900 rounded-none border border-stone-800 cursor-pointer shrink-0"
+            />
+            <div class="min-w-0">
+              <p
+                class="text-sm leading-snug break-words"
+                :class="
+                  todo.is_done
+                    ? 'line-through font-mono text-xs text-stone-400'
+                    : 'font-medium text-stone-900'
+                "
+              >
+                {{ todo.title }}
+              </p>
+              <p
+                v-if="todo.created_by_name"
+                class="font-mono text-[10px] uppercase tracking-wider text-stone-400 mt-1"
+              >
+                par {{ todo.created_by_name }}
+              </p>
+            </div>
+          </label>
+
+          <button
+            type="button"
+            @click="handleDelete(todo.id)"
+            aria-label="Supprimer"
+            class="font-mono text-xs text-stone-400 hover:text-rose-600 px-1.5 py-0.5 cursor-pointer shrink-0"
+          >
+            [×]
+          </button>
+        </li>
+      </ul>
+    </section>
   </div>
 </template>

@@ -8,34 +8,31 @@ const store = useCoupleStore();
 
 const THEME_BY_SLUG = {
   benjamin: {
-    bgClass: 'bg-green-50/80',
-    accentText: 'text-green-600',
-    borderClass: 'border-green-100',
+    bgClass: 'bg-sky-50/85',
+    activeClass: 'bg-stone-900 text-sky-200 font-semibold',
   },
   camille: {
-    bgClass: 'bg-purple-50/80',
-    accentText: 'text-purple-600',
-    borderClass: 'border-purple-100',
+    bgClass: 'bg-rose-50/85',
+    activeClass: 'bg-stone-900 text-rose-200 font-semibold',
   },
 };
 
-const DEFAULT_THEME = {
+const LOGIN_THEME = {
   bgClass: 'bg-stone-100',
-  accentText: 'text-rose-600',
-  borderClass: 'border-stone-200',
+  activeClass: 'bg-stone-900 text-white font-semibold',
 };
 
 const activeTheme = computed(() => {
   if (route.name === 'login' || !store.isAuthenticated) {
-    return DEFAULT_THEME;
+    return LOGIN_THEME;
   }
-  return THEME_BY_SLUG[store.activeSlug] || DEFAULT_THEME;
+  return THEME_BY_SLUG[store.activeSlug] || LOGIN_THEME;
 });
 </script>
 
 <template>
   <div
-    class="min-h-screen text-stone-800 flex flex-col transition-colors duration-300"
+    class="min-h-screen text-stone-900 flex flex-col transition-colors duration-300"
     :class="activeTheme.bgClass"
   >
     <main class="flex-1 max-w-md w-full mx-auto px-4 pt-6 pb-24">
@@ -44,31 +41,30 @@ const activeTheme = computed(() => {
 
     <nav
       v-if="store.isAuthenticated && route.name !== 'login'"
-      class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t z-20 transition-colors duration-300"
-      :class="activeTheme.borderClass"
+      class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t-[1.5px] border-stone-800 z-20"
     >
-      <div class="max-w-md mx-auto grid grid-cols-3 text-center">
+      <div class="max-w-md mx-auto grid grid-cols-3 divide-x divide-stone-200 text-center">
         <RouterLink
           to="/us"
-          class="py-3 text-sm font-medium text-stone-500 transition"
-          :active-class="`${activeTheme.accentText} font-semibold`"
+          class="py-3.5 font-mono text-xs uppercase tracking-wider text-stone-600 transition-colors"
+          :active-class="activeTheme.activeClass"
         >
           Nous
         </RouterLink>
         <RouterLink
           to="/"
-          class="py-3 text-sm font-medium text-stone-500 transition"
-          :active-class="`${activeTheme.accentText} font-semibold`"
+          class="py-3.5 font-mono text-xs uppercase tracking-wider text-stone-600 transition-colors"
+          :active-class="activeTheme.activeClass"
         >
           Accueil
         </RouterLink>
         
         <RouterLink
           to="/todos"
-          class="py-3 text-sm font-medium text-stone-500 transition"
-          :active-class="`${activeTheme.accentText} font-semibold`"
+          class="py-3.5 font-mono text-xs uppercase tracking-wider text-stone-600 transition-colors"
+          :active-class="activeTheme.activeClass"
         >
-          Idées
+          À faire
         </RouterLink>
       </div>
     </nav>

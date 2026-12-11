@@ -5,12 +5,18 @@ import { useCoupleStore } from '../stores/couple.js';
 const store = useCoupleStore();
 
 const MOOD_OPTIONS = [
-  { key: 'happy', label: 'Heureux', emoji: '😊' },
-  { key: 'hug', label: 'Câlin', emoji: '🤗' },
-  { key: 'proud', label: 'Fier', emoji: '✨' },
-  { key: 'tired', label: 'Fatigué', emoji: '😴' },
+  { key: 'love', label: 'Amoureux(se)', emoji: '😍' },
+  { key: 'happy', label: 'Heureux(se)', emoji: '😊' },
+  { key: 'motivated', label: 'Motivé(e)', emoji: '⚡' },
+  { key: 'proud', label: 'Fier(e)', emoji: '✨' },
+  { key: 'tired', label: 'Fatigué(e)', emoji: '😴' },
   { key: 'sad', label: 'Triste', emoji: '🥺' },
-  { key: 'angry', label: 'Énervé', emoji: '😤' },
+  { key: 'angry', label: 'Énervé(e)', emoji: '😤' },
+  { key: 'nostalgic', label: 'Nostalgique', emoji: '🥹' },
+  { key: 'stressed', label: 'Stréssé(e)', emoji: '🌪️' },
+  { key: 'missing', label: 'En manque', emoji: '💌' },
+  { key: 'hungry', label: 'Affamé(e)', emoji: '🥐' },
+  { key: 'sick', label: 'Malade', emoji: '🍵' },
 ];
 
 const selectedMood = ref('happy');
@@ -58,7 +64,7 @@ async function handleMoodSave() {
       mood: selectedMood.value,
       mood_note: moodNote.value,
     });
-    moodSavedBanner.value = 'Humeur mise à jour';
+    moodSavedBanner.value = 'Noté';
     setTimeout(() => {
       moodSavedBanner.value = '';
     }, 2000);
@@ -69,35 +75,55 @@ async function handleMoodSave() {
 </script>
 
 <template>
-  <div class="space-y-4">
-    <header class="pt-1">
-      <h1 class="text-2xl font-extrabold tracking-tight text-stone-800">Nous</h1>
-      <p class="text-xs text-stone-500">Notre compteur et ton humeur du moment</p>
+  <div class="space-y-5">
+    <!-- En-tête éditorial -->
+    <header class="border-b-[1.5px] border-stone-800 pb-3">
+      <p class="font-mono text-[11px] uppercase tracking-widest text-stone-500">
+        Registre commun
+      </p>
+      <h1 class="text-3xl font-serif italic font-bold tracking-tight text-stone-900 mt-0.5">
+        Nous
+      </h1>
     </header>
 
     <p
       v-if="store.error"
-      class="text-sm text-rose-700 bg-rose-100 border border-rose-200 px-4 py-3 rounded-2xl"
+      class="font-mono text-xs text-rose-900 bg-rose-100 border border-rose-800 px-3.5 py-2.5"
     >
       {{ store.error }}
     </p>
 
-    <!-- Durée de la relation -->
-    <section class="home-card text-center bg-gradient-to-b from-white to-rose-50/50 space-y-1">
-      <p class="home-section-label">Ensemble depuis le {{ formattedStartDate }}</p>
-      <div class="pt-1 flex items-baseline justify-center gap-1.5">
-        <span class="text-5xl font-black tracking-tight text-rose-600">
-          {{ store.daysTogether }}
+    <!-- Compteur de jours en fiche carnet -->
+    <section class="journal-sheet space-y-2">
+      <div class="flex items-center justify-between">
+        <span class="journal-stamp">Chronologie</span>
+        <span class="font-mono text-[11px] text-stone-500">
+          Depuis le {{ formattedStartDate }}
         </span>
-        <span class="text-sm font-semibold text-rose-400">jours</span>
+      </div>
+
+      <div class="journal-divider" />
+
+      <div class="flex items-baseline justify-between pt-1">
+        <span class="font-serif italic text-base text-stone-700">
+          Temps passé ensemble
+        </span>
+        <div class="text-right">
+          <span class="font-serif text-4xl font-bold text-stone-900">
+            {{ store.daysTogether }}
+          </span>
+          <span class="font-mono text-xs uppercase tracking-wider text-stone-500 ml-1.5">
+            jours
+          </span>
+        </div>
       </div>
     </section>
 
     <!-- Sélection de mon humeur -->
-    <section class="home-card space-y-3.5">
-      <div class="flex items-center justify-between">
-        <h2 class="home-section-label">Mon humeur du moment</h2>
-        <span v-if="moodSavedBanner" class="text-xs font-semibold text-emerald-600">
+    <section class="journal-sheet space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <span class="journal-stamp">Mon humeur du jour</span>
+        <span v-if="moodSavedBanner" class="font-mono text-xs text-emerald-700">
           ✓ {{ moodSavedBanner }}
         </span>
       </div>
@@ -108,29 +134,34 @@ async function handleMoodSave() {
           :key="option.key"
           type="button"
           @click="selectedMood = option.key"
-          class="mood-pill"
-          :class="selectedMood === option.key ? 'mood-pill--active' : 'mood-pill--inactive'"
+          class="journal-mood-tile"
+          :class="selectedMood === option.key ? 'journal-mood-tile--on' : 'journal-mood-tile--off'"
         >
           <span class="text-xl leading-none">{{ option.emoji }}</span>
-          <span>{{ option.label }}</span>
+          <span class="font-mono text-[11px]">{{ option.label }}</span>
         </button>
       </div>
 
-      <input
-        v-model="moodNote"
-        type="text"
-        maxlength="140"
-        placeholder="Ajouter un petit mot..."
-        class="w-full px-4 py-2.5 text-sm rounded-2xl bg-rose-50/40 border border-rose-200/80 placeholder:text-stone-400 focus:outline-none focus:bg-white focus:border-rose-400 transition"
-      />
+      <div>
+        <label class="block font-mono text-[10px] uppercase tracking-widest text-stone-500 mb-1.5">
+          Mot d’accompagnement (max 140 car.)
+        </label>
+        <input
+          v-model="moodNote"
+          type="text"
+          maxlength="140"
+          placeholder="Un mot court pour l’autre..."
+          class="journal-input"
+        />
+      </div>
 
       <button
         type="button"
         :disabled="savingMood"
         @click="handleMoodSave"
-        class="w-full py-3 rounded-2xl bg-stone-800 hover:bg-stone-900 disabled:opacity-50 text-white text-sm font-semibold transition cursor-pointer"
+        class="journal-btn-dark"
       >
-        {{ savingMood ? 'Enregistrement...' : 'Mettre à jour mon humeur' }}
+        {{ savingMood ? 'Enregistrement...' : 'Enregistrer mon humeur' }}
       </button>
     </section>
   </div>

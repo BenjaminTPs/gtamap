@@ -8,7 +8,7 @@ const store = useCoupleStore();
 
 const pin = ref('');
 const profiles = ref([]);
-const step = ref('pin'); // 'pin' | 'profile'
+const step = ref('pin');
 const errorMsg = ref('');
 const submitting = ref(false);
 
@@ -33,15 +33,15 @@ function selectProfile(slug) {
 </script>
 
 <template>
-  <section class="min-h-[80vh] flex flex-col justify-center">
-    <div class="bg-white rounded-3xl p-6 shadow-sm border border-rose-100 space-y-6">
-      <div class="text-center space-y-1">
-        <p class="text-xs uppercase tracking-widest text-rose-400 font-semibold">
-          Accès privé
-        </p>
-        <h1 class="text-2xl font-bold text-stone-800">Notre QG</h1>
-        <p class="text-sm text-stone-500">
-          {{ step === 'pin' ? 'Entre le code secret du couple' : 'Qui est connecté ?' }}
+  <section class="min-h-[78vh] flex flex-col justify-center">
+    <div class="journal-sheet space-y-5">
+      <div class="border-b border-dashed border-stone-300 pb-4">
+        <span class="journal-stamp">Accès privé</span>
+        <h1 class="text-3xl font-serif italic font-bold text-stone-900 mt-2">
+          Carnet de bord
+        </h1>
+        <p class="font-mono text-xs text-stone-500 mt-1">
+          {{ step === 'pin' ? 'Saisir le code du couple' : 'Sélectionner un profil' }}
         </p>
       </div>
 
@@ -51,40 +51,40 @@ function selectProfile(slug) {
           type="password"
           inputmode="numeric"
           autocomplete="current-password"
-          placeholder="Code PIN"
-          class="w-full px-4 py-3 text-center text-lg tracking-widest rounded-2xl border border-rose-200 focus:outline-none focus:border-rose-400"
+          placeholder="••••"
+          class="journal-input text-center text-lg tracking-[0.4em] font-mono"
           required
         />
 
-        <p v-if="errorMsg" class="text-sm text-rose-600 text-center">
+        <p v-if="errorMsg" class="font-mono text-xs text-rose-700 text-center">
           {{ errorMsg }}
         </p>
 
-        <button
-          type="submit"
-          :disabled="submitting"
-          class="w-full py-3 rounded-2xl bg-rose-500 hover:bg-rose-600 disabled:opacity-50 text-white font-semibold transition"
-        >
-          {{ submitting ? 'Vérification...' : 'Continuer' }}
+        <button type="submit" :disabled="submitting" class="journal-btn-dark">
+          {{ submitting ? 'Vérification...' : 'Ouvrir le carnet' }}
         </button>
       </form>
 
-      <div v-else class="space-y-3">
+      <div v-else class="space-y-2.5">
         <button
           v-for="user in profiles"
           :key="user.slug"
           type="button"
           @click="selectProfile(user.slug)"
-          class="w-full py-4 px-5 rounded-2xl bg-rose-50 hover:bg-rose-100 border border-rose-200 text-left flex items-center justify-between transition"
+          class="w-full py-3.5 px-4 border-[1.5px] border-stone-800 bg-amber-50/40 hover:bg-rose-50 text-left flex items-center justify-between transition cursor-pointer"
         >
-          <span class="font-semibold text-stone-800">{{ user.display_name }}</span>
-          <span class="text-xs font-medium text-rose-500">Choisir →</span>
+          <span class="font-serif text-lg font-bold text-stone-900">
+            {{ user.display_name }}
+          </span>
+          <span class="font-mono text-xs uppercase tracking-wider text-rose-600">
+            Entrer →
+          </span>
         </button>
 
         <button
           type="button"
           @click="step = 'pin'; errorMsg = ''"
-          class="w-full pt-2 text-xs text-stone-400 hover:text-stone-600"
+          class="w-full pt-2 font-mono text-[11px] underline underline-offset-4 text-stone-500 hover:text-stone-900 cursor-pointer"
         >
           Changer de code PIN
         </button>
