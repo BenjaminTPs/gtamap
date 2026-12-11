@@ -1,27 +1,43 @@
 <script setup>
-import { onMounted, ref } from 'vue';
-import { getHealth } from './services/api.js';
+import { RouterLink, RouterView } from 'vue-router';
+import { useCoupleStore } from './stores/couple.js';
 
-const healthStatus = ref('Vérification de la connexion...');
-const isError = ref(false);
-
-onMounted(async () => {
-  try {
-    const data = await getHealth();
-    healthStatus.value = `API OK (${data.status}) — MySQL : ${data.db}`;
-    isError.value = false;
-  } catch (error) {
-    healthStatus.value = `Connexion impossible : ${error.message}`;
-    isError.value = true;
-  }
-});
+const store = useCoupleStore();
 </script>
 
 <template>
-  <main style="padding: 2rem; font-family: system-ui, sans-serif;">
-    <h1>Étape 0 — Test de liaison</h1>
-    <p :style="{ color: isError ? '#c62828' : '#2e7d32', fontWeight: 600 }">
-      {{ healthStatus }}
-    </p>
-  </main>
+  <div class="min-h-screen bg-rose-50/60 text-stone-800 flex flex-col">
+    <main class="flex-1 max-w-md w-full mx-auto px-4 pt-6 pb-24">
+      <RouterView />
+    </main>
+
+    <nav
+      v-if="store.isAuthenticated"
+      class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur border-t border-rose-100 z-20"
+    >
+      <div class="max-w-md mx-auto grid grid-cols-3 text-center">
+        <RouterLink
+          to="/us"
+          class="py-3 text-sm font-medium transition"
+          active-class="text-rose-600 font-semibold"
+        >
+          Nous
+        </RouterLink>
+        <RouterLink
+          to="/"
+          class="py-3 text-sm font-medium transition"
+          active-class="text-rose-600 font-semibold"
+        >
+          Accueil
+        </RouterLink>
+        <RouterLink
+          to="/todos"
+          class="py-3 text-sm font-medium transition"
+          active-class="text-rose-600 font-semibold"
+        >
+          Idées
+        </RouterLink>
+      </div>
+    </nav>
+  </div>
 </template>
