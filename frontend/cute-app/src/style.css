@@ -2,7 +2,6 @@
 
 @layer base {
   body {
-    background-color: #fff5f7;
     color: #292524;
     font-family: ui-rounded, 'SF Pro Rounded', system-ui, -apple-system, sans-serif;
     -webkit-tap-highlight-color: transparent;
