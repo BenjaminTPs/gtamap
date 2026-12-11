@@ -79,7 +79,7 @@ async function handleMoodSave() {
     <!-- En-tête éditorial -->
     <header class="border-b-[1.5px] border-stone-800 pb-3">
       <p class="font-mono text-[11px] uppercase tracking-widest text-stone-500">
-        Registre commun
+        à propos de
       </p>
       <h1 class="text-3xl font-serif italic font-bold tracking-tight text-stone-900 mt-0.5">
         Nous
@@ -96,7 +96,7 @@ async function handleMoodSave() {
     <!-- Compteur de jours en fiche carnet -->
     <section class="journal-sheet space-y-2">
       <div class="flex items-center justify-between">
-        <span class="journal-stamp">Chronologie</span>
+        <span class="journal-stamp">Recap</span>
         <span class="font-mono text-[11px] text-stone-500">
           Depuis le {{ formattedStartDate }}
         </span>
@@ -105,8 +105,11 @@ async function handleMoodSave() {
       <div class="journal-divider" />
 
       <div class="flex items-baseline justify-between pt-1">
-        <span class="font-serif italic text-base text-stone-700">
-          Temps passé ensemble
+        <span v-if="store.activeSlug == 'benjamin'" class="font-serif italic text-base text-stone-700">
+          Avec le plus Petit 🥝 depuis
+        </span>
+        <span v-if="store.activeSlug == 'camille'" class="font-serif italic text-base text-stone-700">
+          Avec le plus Gros 🥝 depuis
         </span>
         <div class="text-right">
           <span class="font-serif text-4xl font-bold text-stone-900">

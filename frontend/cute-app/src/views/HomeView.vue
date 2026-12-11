@@ -163,7 +163,7 @@ function handleSwitchUser() {
     <!-- Bloc signal Je t'aime -->
     <section class="journal-sheet space-y-4">
       <div class="flex items-center justify-between">
-        <span class="journal-stamp">Signal quotidien</span>
+        <span class="journal-stamp">Rappel quotidien</span>
         <span class="font-mono text-xs text-stone-500">
           n° {{ store.love.total }}
         </span>
