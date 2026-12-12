@@ -70,3 +70,10 @@ export function deleteTodo(id) {
     method: 'DELETE',
   });
 }
+
+export function sendGoodnight(slug) {
+  return request('/api/goodnight', {
+    method: 'POST',
+    body: JSON.stringify({ slug }),
+  });
+}

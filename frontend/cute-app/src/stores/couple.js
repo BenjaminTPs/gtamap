@@ -6,6 +6,7 @@ import {
   loginWithPin,
   updateMood as apiUpdateMood,
   sendLove as apiSendLove,
+  sendGoodnight as apiSendGoodnight,
   createTodo as apiCreateTodo,
   toggleTodo as apiToggleTodo,
   deleteTodo as apiDeleteTodo,
@@ -18,6 +19,7 @@ export const useCoupleStore = defineStore('couple', () => {
   const config = ref({ start_date: '2026-03-07', app_title: 'Cute App' });
   const users = ref([]);
   const love = ref({ last: null, total: 0 });
+  const goodnight = ref({ last: null, total: 0 });
   const todos = ref([]);
   const loading = ref(false);
   const error = ref('');
@@ -77,6 +79,7 @@ export const useCoupleStore = defineStore('couple', () => {
       if (data.config) config.value = data.config;
       if (Array.isArray(data.users)) users.value = data.users;
       if (data.love) love.value = data.love;
+      if (data.goodnight) goodnight.value = data.goodnight;
     } catch (err) {
       error.value = err.message;
       throw err;
@@ -109,6 +112,22 @@ export const useCoupleStore = defineStore('couple', () => {
       last: {
         id: data.id,
         sender_slug: data.sender_slug,
+        sender_name: data.sender_name,
+        created_at: data.created_at,
+      },
+      total: data.total,
+    };
+    return data;
+  }
+
+  async function triggerGoodnight() {
+    if (!activeSlug.value) return;
+    error.value = '';
+    const data = await apiSendGoodnight(activeSlug.value);
+    goodnight.value = {
+      last: data.last || {
+        id: data.id,
+        sender_slug: data.sender_slug || activeSlug.value,
         sender_name: data.sender_name,
         created_at: data.created_at,
       },
@@ -160,6 +179,7 @@ export const useCoupleStore = defineStore('couple', () => {
     config,
     users,
     love,
+    goodnight,
     todos,
     loading,
     error,
@@ -173,6 +193,7 @@ export const useCoupleStore = defineStore('couple', () => {
     fetchHome,
     saveMood,
     triggerLove,
+    triggerGoodnight,
     fetchTodos,
     addTodo,
     setTodoDone,

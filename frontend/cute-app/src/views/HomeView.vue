@@ -19,11 +19,13 @@ const MOOD_MAP = {
   hungry: { label: 'Affamé(e)', emoji: '🥐' },
   sick: { label: 'Malade', emoji: '🍵' },
   angry: { label: 'Énervé', emoji: '😤' },
-
 };
 
 const sendingLove = ref(false);
 const lovePulse = ref('');
+
+const sendingGoodnight = ref(false);
+const goodnightPulse = ref('');
 
 const todayLabel = computed(() =>
   new Date().toLocaleDateString('fr-FR', {
@@ -68,6 +70,20 @@ async function handleLoveClick() {
     }, 2500);
   } finally {
     sendingLove.value = false;
+  }
+}
+
+async function handleGoodnightClick() {
+  if (sendingGoodnight.value) return;
+  sendingGoodnight.value = true;
+  try {
+    const res = await store.triggerGoodnight();
+    goodnightPulse.value = `Bonne nuit souhaitée par ${res.sender_name} 🌙`;
+    setTimeout(() => {
+      goodnightPulse.value = '';
+    }, 2500);
+  } finally {
+    sendingGoodnight.value = false;
   }
 }
 
@@ -160,7 +176,7 @@ function handleSwitchUser() {
       </div>
     </section>
 
-    <!-- Bloc signal Je t'aime -->
+    <!-- Tuile 1 : Signal Je t'aime -->
     <section class="journal-sheet space-y-4">
       <div class="flex items-center justify-between">
         <span class="journal-stamp">Rappel quotidien</span>
@@ -193,6 +209,39 @@ function handleSwitchUser() {
       >
         <span>Dernier : {{ store.love.last.sender_name }}</span>
         <span>{{ formatDateTime(store.love.last.created_at) }}</span>
+      </p>
+    </section>
+
+    <!-- Tuile 2 : Signal Bonne nuit -->
+    <section class="journal-sheet space-y-4">
+      <div class="flex items-center justify-between">
+        <span class="journal-stamp">Faut y penser</span>
+      </div>
+
+      <button
+        type="button"
+        :disabled="sendingGoodnight"
+        @click="handleGoodnightClick"
+        class="goodnight-trigger"
+      >
+        {{ sendingGoodnight ? 'Envoi en cours...' : '🌙 Dire bonne nuit' }}
+      </button>
+
+      <div class="min-h-[1.5rem] flex items-center justify-center">
+        <p
+          v-if="goodnightPulse"
+          class="love-note-pop font-serif italic font-bold text-base text-indigo-950"
+        >
+          {{ goodnightPulse }}
+        </p>
+      </div>
+
+      <p
+        v-if="store.goodnight?.last"
+        class="border-t border-stone-200 pt-2.5 font-mono text-[11px] text-stone-500 flex items-center justify-between"
+      >
+        <span>Dernier : {{ store.goodnight.last.sender_name }}</span>
+        <span>{{ formatDateTime(store.goodnight.last.created_at) }}</span>
       </p>
     </section>
   </div>

@@ -25,12 +25,28 @@ router.get('/home', async (req, res) => {
       'SELECT COUNT(*) AS total FROM love_logs'
     );
 
+    const [[lastGoodnight]] = await pool.query(`
+      SELECT g.id, g.created_at, u.slug AS sender_slug, u.display_name AS sender_name
+      FROM goodnight_logs g
+      JOIN users u ON u.id = g.sender_id
+      ORDER BY g.created_at DESC, g.id DESC
+      LIMIT 1
+    `);
+
+    const [[goodnightCount]] = await pool.query(
+      'SELECT COUNT(*) AS total FROM goodnight_logs'
+    );
+
     res.json({
       config: config,
       users,
       love: {
         last: lastLove || null,
-        total: loveCount?.total,
+        total: loveCount?.total ?? 0,
+      },
+      goodnight: {
+        last: lastGoodnight || null,
+        total: goodnightCount?.total ?? 0,
       },
     });
   } catch (error) {

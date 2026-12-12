@@ -23,21 +23,6 @@
     @apply border-t border-dashed border-stone-400/70 my-4;
   }
 
-  .love-trigger {
-    @apply w-full py-4 px-5 border-[1.5px] border-stone-900 bg-rose-500 text-white font-bold tracking-wide uppercase text-sm
-           transition-transform duration-150 cursor-pointer
-           hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0 disabled:opacity-50;
-    box-shadow: 4px 4px 0px #1c1917;
-  }
-
-  .love-trigger:hover:not(:disabled) {
-    box-shadow: 6px 6px 0px #1c1917;
-  }
-
-  .love-trigger:active:not(:disabled) {
-    box-shadow: 1px 1px 0px #1c1917;
-  }
-
   .journal-input {
     @apply w-full px-3.5 py-2.5 bg-amber-50/35 border-[1.5px] border-stone-800/80 rounded-none
            text-sm text-stone-900 placeholder:text-stone-400 font-sans
@@ -65,6 +50,38 @@
   .journal-mood-tile--on {
     @apply bg-stone-900 border-stone-900 text-amber-50 font-semibold;
     box-shadow: 3px 3px 0px #f43f5e;
+  }
+
+  .love-trigger {
+    @apply w-full py-4 px-5 border-[1.5px] border-stone-900 bg-rose-500 text-white font-bold tracking-wide uppercase text-sm
+           transition-transform duration-150 cursor-pointer
+           hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0 disabled:opacity-50;
+    box-shadow: 4px 4px 0px #1c1917;
+  }
+
+  .love-trigger:hover:not(:disabled) {
+    box-shadow: 6px 6px 0px #1c1917;
+  }
+
+  .love-trigger:active:not(:disabled) {
+    box-shadow: 1px 1px 0px #1c1917;
+  }
+
+  .goodnight-trigger {
+    @apply w-full py-3.5 px-5 border-[1.5px] border-stone-900 bg-indigo-950 text-amber-100
+           font-bold tracking-wide uppercase text-xs
+           transition-transform duration-150 cursor-pointer
+           hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0
+           disabled:opacity-50;
+    box-shadow: 4px 4px 0px #1c1917;
+  }
+
+  .goodnight-trigger:hover:not(:disabled) {
+    box-shadow: 6px 6px 0px #1c1917;
+  }
+
+  .goodnight-trigger:active:not(:disabled) {
+    box-shadow: 1px 1px 0px #1c1917;
   }
 }
 
