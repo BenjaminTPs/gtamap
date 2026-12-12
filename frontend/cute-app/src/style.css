@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    color: #1c1917;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    background-image: radial-gradient(rgba(28, 25, 23, 0.08) 1px, transparent 1px);
+    background-size: 16px 16px;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+@layer components {
+  .journal-sheet {
+    @apply bg-white/95 border-[1.5px] border-stone-800/85 rounded-none p-5;
+  }
+
+  .journal-stamp {
+    @apply inline-block text-[10px] font-mono uppercase tracking-[0.2em] px-2 py-0.5 border border-stone-800/70 bg-amber-50/80 text-stone-700;
+  }
+
+  .journal-divider {
+    @apply border-t border-dashed border-stone-400/70 my-4;
+  }
+
+  .journal-input {
+    @apply w-full px-3.5 py-2.5 bg-amber-50/35 border-[1.5px] border-stone-800/80 rounded-none
+           text-sm text-stone-900 placeholder:text-stone-400 font-sans
+           focus:outline-none focus:bg-white focus:border-stone-950;
+  }
+
+  .journal-btn-dark {
+    @apply w-full py-3 px-4 border-[1.5px] border-stone-900 bg-stone-900 text-white
+           font-mono text-xs uppercase tracking-widest font-semibold
+           transition-transform duration-150 cursor-pointer
+           hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0
+           disabled:opacity-50;
+    box-shadow: 3px 3px 0px #d6d3d1;
+  }
+
+  .journal-mood-tile {
+    @apply py-2.5 px-2 border-[1.5px] flex flex-col items-center gap-1 transition-all duration-150
+           cursor-pointer active:scale-[0.98];
+  }
+
+  .journal-mood-tile--off {
+    @apply bg-white border-stone-300 text-stone-700 hover:border-stone-800 hover:bg-amber-50/40;
+  }
+
+  .journal-mood-tile--on {
+    @apply bg-stone-900 border-stone-900 text-amber-50 font-semibold;
+    box-shadow: 3px 3px 0px #f43f5e;
+  }
+
+  .love-trigger {
+    @apply w-full py-4 px-5 border-[1.5px] border-stone-900 bg-rose-500 text-white font-bold tracking-wide uppercase text-sm
+           transition-transform duration-150 cursor-pointer
+           hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0 disabled:opacity-50;
+    box-shadow: 4px 4px 0px #1c1917;
+  }
+
+  .love-trigger:hover:not(:disabled) {
+    box-shadow: 6px 6px 0px #1c1917;
+  }
+
+  .love-trigger:active:not(:disabled) {
+    box-shadow: 1px 1px 0px #1c1917;
+  }
+
+  .goodnight-trigger {
+    @apply w-full py-3.5 px-5 border-[1.5px] border-stone-900 bg-indigo-950 text-amber-100
+           font-bold tracking-wide uppercase text-xs
+           transition-transform duration-150 cursor-pointer
+           hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0
+           disabled:opacity-50;
+    box-shadow: 4px 4px 0px #1c1917;
+  }
+
+  .goodnight-trigger:hover:not(:disabled) {
+    box-shadow: 6px 6px 0px #1c1917;
+  }
+
+  .goodnight-trigger:active:not(:disabled) {
+    box-shadow: 1px 1px 0px #1c1917;
+  }
+}
+
+@keyframes stampPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) rotate(-2deg);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.02) rotate(-1deg);
+  }
+  85% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+}
+
+.love-note-pop {
+  animation: stampPop 2.5s ease-out forwards;
+}
