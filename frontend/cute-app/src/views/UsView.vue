@@ -77,18 +77,18 @@ async function handleMoodSave() {
 <template>
   <div class="space-y-5">
     <!-- En-tête éditorial -->
-    <header class="border-b-[1.5px] border-stone-800 pb-3">
-      <p class="font-mono text-[11px] uppercase tracking-widest text-stone-500">
+    <header class="gazette-masthead">
+      <p class="font-mono text-[11px] uppercase tracking-widest text-[#5c5142]">
         à propos de
       </p>
-      <h1 class="text-3xl font-serif italic font-bold tracking-tight text-stone-900 mt-0.5">
+      <h1 class="text-3xl font-serif font-black tracking-tight text-[#1f1b16] mt-0.5">
         Nous
       </h1>
     </header>
 
     <p
       v-if="store.error"
-      class="font-mono text-xs text-rose-900 bg-rose-100 border border-rose-800 px-3.5 py-2.5"
+      class="font-mono text-xs text-[#6e1b1b] bg-[#f3d9d6] border-2 border-[#6e1b1b] px-3.5 py-2.5"
     >
       {{ store.error }}
     </p>
@@ -97,7 +97,7 @@ async function handleMoodSave() {
     <section class="journal-sheet space-y-2">
       <div class="flex items-center justify-between">
         <span class="journal-stamp">Recap</span>
-        <span class="font-mono text-[11px] text-stone-500">
+        <span class="font-mono text-[11px] text-[#5c5142]">
           Depuis le {{ formattedStartDate }}
         </span>
       </div>
@@ -105,17 +105,17 @@ async function handleMoodSave() {
       <div class="journal-divider" />
 
       <div class="flex items-baseline justify-between pt-1">
-        <span v-if="store.activeSlug == 'benjamin'" class="font-serif italic text-base text-stone-700">
+        <span v-if="store.activeSlug == 'benjamin'" class="font-serif italic text-base text-[#3b332a]">
           Avec le plus Petit 🥝 depuis
         </span>
-        <span v-if="store.activeSlug == 'camille'" class="font-serif italic text-base text-stone-700">
+        <span v-if="store.activeSlug == 'camille'" class="font-serif italic text-base text-[#3b332a]">
           Avec le plus Gros 🥝 depuis
         </span>
         <div class="text-right">
-          <span class="font-serif text-4xl font-bold text-stone-900">
+          <span class="font-serif text-4xl font-black text-[#1f1b16]">
             {{ store.daysTogether }}
           </span>
-          <span class="font-mono text-xs uppercase tracking-wider text-stone-500 ml-1.5">
+          <span class="font-mono text-xs uppercase tracking-wider text-[#5c5142] ml-1.5">
             jours
           </span>
         </div>
@@ -126,7 +126,7 @@ async function handleMoodSave() {
     <section class="journal-sheet space-y-4">
       <div class="flex items-center justify-between gap-2">
         <span class="journal-stamp">Mon humeur du jour</span>
-        <span v-if="moodSavedBanner" class="font-mono text-xs text-emerald-700">
+        <span v-if="moodSavedBanner" class="font-mono text-xs font-bold text-[#3f6236]">
           ✓ {{ moodSavedBanner }}
         </span>
       </div>
@@ -146,14 +146,14 @@ async function handleMoodSave() {
       </div>
 
       <div>
-        <label class="block font-mono text-[10px] uppercase tracking-widest text-stone-500 mb-1.5">
+        <label class="block font-mono text-[10px] font-bold uppercase tracking-widest text-[#5c5142] mb-1.5">
           Mot d’accompagnement (max 140 car.)
         </label>
         <input
           v-model="moodNote"
           type="text"
           maxlength="140"
-          placeholder="Un mot court pour l’autre..."
+          placeholder="Aller dis ce qui a changé..."
           class="journal-input"
         />
       </div>

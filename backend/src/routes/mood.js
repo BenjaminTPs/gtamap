@@ -34,6 +34,9 @@ router.post('/mood', async (req, res) => {
       [slug]
     );
 
+    const io = req.app.get('io');
+    io?.emit('mood:updated', { user: updatedUser });
+
     res.json({ user: updatedUser });
   } catch (error) {
     console.error('Erreur /api/mood :', error.message);
