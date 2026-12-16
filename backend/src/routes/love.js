@@ -29,13 +29,18 @@ router.post('/love', async (req, res) => {
       'SELECT COUNT(*) AS total FROM love_logs'
     );
 
-    res.status(201).json({
+    const payload = {
       id: insertResult.insertId,
       sender_slug: sender.slug,
       sender_name: sender.display_name,
       created_at: new Date().toISOString(),
-      total: loveCount?.total || 1,
-    });
+      total: Number(loveCount?.total) || 1,
+    };
+
+    const io = req.app.get('io');
+    io?.emit('love:sent', payload);
+
+    res.status(201).json(payload);
   } catch (error) {
     console.error('Erreur /api/love :', error.message);
     res.status(500).json({ error: 'Impossible d’enregistrer le Je t’aime' });

@@ -46,14 +46,19 @@ router.post('/goodnight', async (req, res) => {
       'SELECT COUNT(*) AS total FROM goodnight_logs'
     );
 
-    res.status(201).json({
+    const payload = {
       id: lastGoodnight?.id ?? insertResult.insertId,
       sender_slug: lastGoodnight?.sender_slug,
       sender_name: lastGoodnight?.sender_name,
       created_at: lastGoodnight?.created_at,
       last: lastGoodnight || null,
       total: Number(goodnightCount?.total) || 0,
-    });
+    };
+
+    const io = req.app.get('io');
+    io?.emit('goodnight:sent', payload);
+
+    res.status(201).json(payload);
   } catch (error) {
     console.error('Erreur POST /api/goodnight :', error.message);
     res.status(500).json({ error: 'Impossible d’enregistrer le bonne nuit' });

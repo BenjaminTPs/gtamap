@@ -61,6 +61,9 @@ router.post('/todos', async (req, res) => {
       [result.insertId]
     );
 
+    const io = req.app.get('io');
+    io?.emit('todo:created', { todo: newTodo });
+
     res.status(201).json({ todo: newTodo });
   } catch (error) {
     console.error('Erreur POST /api/todos :', error.message);
@@ -86,6 +89,9 @@ router.patch('/todos/:id', async (req, res) => {
       return res.status(404).json({ error: 'Élément introuvable' });
     }
 
+    const io = req.app.get('io');
+    io?.emit('todo:toggled', { id, is_done });
+
     res.json({ id, is_done });
   } catch (error) {
     console.error('Erreur PATCH /api/todos/:id :', error.message);
@@ -106,6 +112,9 @@ router.delete('/todos/:id', async (req, res) => {
     if (result.affectedRows === 0) {
       return res.status(404).json({ error: 'Élément introuvable' });
     }
+
+    const io = req.app.get('io');
+    io?.emit('todo:deleted', { id });
 
     res.json({ deleted: true, id });
   } catch (error) {

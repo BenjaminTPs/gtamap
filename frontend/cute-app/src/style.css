@@ -2,86 +2,202 @@
 
 @layer base {
   body {
-    color: #1c1917;
-    font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-image: radial-gradient(rgba(28, 25, 23, 0.08) 1px, transparent 1px);
-    background-size: 16px 16px;
+    color: #1f1b16;
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+    background-color: #ebe3d3;
+    background-image:
+      radial-gradient(rgba(45, 36, 26, 0.08) 1px, transparent 0),
+      radial-gradient(rgba(92, 74, 54, 0.06) 1px, transparent 0),
+      linear-gradient(180deg, rgba(255, 250, 240, 0.35), rgba(196, 181, 154, 0.35));
+    background-size: 18px 18px, 27px 27px, 100% 100%;
+    background-position: 0 0, 9px 9px, 0 0;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  .font-serif {
+    font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  }
+
+  .font-mono {
+    font-family: 'Courier Prime', 'Courier New', monospace;
   }
 }
 
 @layer components {
+  /* Encadré façon coupure de presse / placard publicitaire ancien */
   .journal-sheet {
-    @apply bg-white/95 border-[1.5px] border-stone-800/85 rounded-none p-5;
+    position: relative;
+    background-color: #f6efe0;
+    background-image: radial-gradient(rgba(45, 36, 26, 0.045) 1px, transparent 0);
+    background-size: 14px 14px;
+    border: 3px double #231f1a;
+    border-radius: 0;
+    padding: 1.25rem;
   }
 
+  /* Cartouche / rubrique de gazette */
   .journal-stamp {
-    @apply inline-block text-[10px] font-mono uppercase tracking-[0.2em] px-2 py-0.5 border border-stone-800/70 bg-amber-50/80 text-stone-700;
+    display: inline-block;
+    font-family: 'Courier Prime', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    padding: 0.2rem 0.55rem;
+    border: 1.5px solid #231f1a;
+    background-color: #e7dcc5;
+    color: #1f1b16;
   }
 
+  /* Double filet horizontal typique d'un journal d'époque */
   .journal-divider {
-    @apply border-t border-dashed border-stone-400/70 my-4;
+    border-top: 3px double #231f1a;
+    margin: 1rem 0;
+  }
+
+  /* Filet de une sous l'en-tête */
+  .gazette-masthead {
+    border-top: 2px solid #231f1a;
+    border-bottom: 4px double #231f1a;
+    padding-top: 0.65rem;
+    padding-bottom: 0.65rem;
   }
 
   .journal-input {
-    @apply w-full px-3.5 py-2.5 bg-amber-50/35 border-[1.5px] border-stone-800/80 rounded-none
-           text-sm text-stone-900 placeholder:text-stone-400 font-sans
-           focus:outline-none focus:bg-white focus:border-stone-950;
+    width: 100%;
+    padding: 0.625rem 0.875rem;
+    background-color: #fbf6eb;
+    border: 1.5px solid #231f1a;
+    border-radius: 0;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.875rem;
+    color: #1f1b16;
+  }
+
+  .journal-input::placeholder {
+    color: #7c705e;
+  }
+
+  .journal-input:focus {
+    outline: none;
+    background-color: #fffdf8;
   }
 
   .journal-btn-dark {
-    @apply w-full py-3 px-4 border-[1.5px] border-stone-900 bg-stone-900 text-white
-           font-mono text-xs uppercase tracking-widest font-semibold
-           transition-transform duration-150 cursor-pointer
-           hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0
-           disabled:opacity-50;
-    box-shadow: 3px 3px 0px #d6d3d1;
+    width: 100%;
+    padding: 0.75rem 1rem;
+    border: 2px solid #231f1a;
+    background-color: #231f1a;
+    color: #f6efe0;
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    transition: transform 0.15s ease, background-color 0.15s ease;
+    cursor: pointer;
+  }
+
+  .journal-btn-dark:hover:not(:disabled) {
+    background-color: #14110e;
+    transform: translate(-1px, -1px);
+  }
+
+  .journal-btn-dark:disabled {
+    opacity: 0.5;
   }
 
   .journal-mood-tile {
-    @apply py-2.5 px-2 border-[1.5px] flex flex-col items-center gap-1 transition-all duration-150
-           cursor-pointer active:scale-[0.98];
+    padding: 0.625rem 0.5rem;
+    border: 1.5px solid #231f1a;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    transition: all 0.15s ease;
+    cursor: pointer;
+  }
+
+  .journal-mood-tile:active {
+    transform: scale(0.98);
   }
 
   .journal-mood-tile--off {
-    @apply bg-white border-stone-300 text-stone-700 hover:border-stone-800 hover:bg-amber-50/40;
+    background-color: #fbf6eb;
+    border-color: #8c7d65;
+    color: #2b251e;
+  }
+
+  .journal-mood-tile--off:hover {
+    border-color: #231f1a;
+    background-color: #ede2cc;
   }
 
   .journal-mood-tile--on {
-    @apply bg-stone-900 border-stone-900 text-amber-50 font-semibold;
-    box-shadow: 3px 3px 0px #f43f5e;
+    background-color: #231f1a;
+    border-color: #231f1a;
+    color: #f6efe0;
+    font-weight: 700;
   }
 
+  /* Bouton placard d'imprimerie rouge carmin vieilli */
   .love-trigger {
-    @apply w-full py-4 px-5 border-[1.5px] border-stone-900 bg-rose-500 text-white font-bold tracking-wide uppercase text-sm
-           transition-transform duration-150 cursor-pointer
-           hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0 disabled:opacity-50;
-    box-shadow: 4px 4px 0px #1c1917;
+    width: 100%;
+    padding: 1rem 1.25rem;
+    border: 3px double #f6efe0;
+    outline: 2px solid #231f1a;
+    background-color: #8b2626;
+    color: #fbf6eb;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 900;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.875rem;
+    transition: transform 0.15s ease;
+    cursor: pointer;
   }
 
   .love-trigger:hover:not(:disabled) {
-    box-shadow: 6px 6px 0px #1c1917;
+    background-color: #741d1d;
+    transform: translate(-1px, -1px);
   }
 
   .love-trigger:active:not(:disabled) {
-    box-shadow: 1px 1px 0px #1c1917;
+    transform: translate(0, 0);
   }
 
+  .love-trigger:disabled {
+    opacity: 0.55;
+  }
+
+  /* Bouton placard d'imprimerie encre de nuit */
   .goodnight-trigger {
-    @apply w-full py-3.5 px-5 border-[1.5px] border-stone-900 bg-indigo-950 text-amber-100
-           font-bold tracking-wide uppercase text-xs
-           transition-transform duration-150 cursor-pointer
-           hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0 active:translate-y-0
-           disabled:opacity-50;
-    box-shadow: 4px 4px 0px #1c1917;
+    width: 100%;
+    padding: 0.875rem 1.25rem;
+    border: 3px double #e7dcc5;
+    outline: 2px solid #231f1a;
+    background-color: #232634;
+    color: #f3ead6;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.8rem;
+    transition: transform 0.15s ease;
+    cursor: pointer;
   }
 
   .goodnight-trigger:hover:not(:disabled) {
-    box-shadow: 6px 6px 0px #1c1917;
+    background-color: #181a24;
+    transform: translate(-1px, -1px);
   }
 
   .goodnight-trigger:active:not(:disabled) {
-    box-shadow: 1px 1px 0px #1c1917;
+    transform: translate(0, 0);
+  }
+
+  .goodnight-trigger:disabled {
+    opacity: 0.55;
   }
 }
 
@@ -106,4 +222,27 @@
 
 .love-note-pop {
   animation: stampPop 2.5s ease-out forwards;
+}
+
+@keyframes centerPopupInOut {
+  0% {
+    opacity: 0;
+    transform: scale(0.88) rotate(-2deg);
+  }
+  12% {
+    opacity: 1;
+    transform: scale(1.02) rotate(-1deg);
+  }
+  85% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.96) translateY(-8px);
+  }
+}
+
+.center-signal-popup {
+  animation: centerPopupInOut 3.4s ease-out forwards;
 }

@@ -43,17 +43,17 @@ async function handleDelete(id) {
 <template>
   <div class="space-y-5">
     <!-- En-tête éditorial -->
-    <header class="border-b-[1.5px] border-stone-800 pb-3 flex items-end justify-between gap-2">
+    <header class="gazette-masthead flex items-end justify-between gap-2">
       <div>
-        <p class="font-mono text-[11px] uppercase tracking-widest text-stone-500">
+        <p class="font-mono text-[11px] uppercase tracking-widest text-[#5c5142]">
           Liste partagée
         </p>
-        <h1 class="text-3xl font-serif italic font-bold tracking-tight text-stone-900 mt-0.5">
+        <h1 class="text-3xl font-serif font-black tracking-tight text-[#1f1b16] mt-0.5">
           À faire
         </h1>
       </div>
 
-      <span class="font-mono text-xs text-stone-600">
+      <span class="font-mono text-xs font-bold text-[#3b332a]">
         {{ remainingCount }} restant{{ remainingCount > 1 ? 's' : '' }}
       </span>
     </header>
@@ -70,7 +70,7 @@ async function handleDelete(id) {
       <button
         type="submit"
         :disabled="adding || !newTitle.trim()"
-        class="px-4 py-2.5 border-[1.5px] border-stone-900 bg-rose-500 text-white font-mono text-xs uppercase tracking-wider font-semibold hover:bg-rose-600 disabled:opacity-40 cursor-pointer shrink-0"
+        class="px-4 py-2.5 border-2 border-[#231f1a] bg-[#8b2626] text-[#fbf6eb] font-mono text-xs uppercase tracking-wider font-bold hover:bg-[#741d1d] disabled:opacity-40 cursor-pointer shrink-0"
       >
         + Noter
       </button>
@@ -78,47 +78,47 @@ async function handleDelete(id) {
 
     <p
       v-if="store.error"
-      class="font-mono text-xs text-rose-900 bg-rose-100 border border-rose-800 px-3.5 py-2.5"
+      class="font-mono text-xs text-[#6e1b1b] bg-[#f3d9d6] border-2 border-[#6e1b1b] px-3.5 py-2.5"
     >
       {{ store.error }}
     </p>
 
     <!-- Feuille de notes -->
-    <section class="journal-sheet p-0 overflow-hidden">
+    <section class="journal-sheet !p-0 overflow-hidden">
       <div
         v-if="store.todos.length === 0 && !store.loading"
-        class="p-6 text-center font-serif italic text-sm text-stone-400"
+        class="p-6 text-center font-serif italic text-sm text-[#7c705e]"
       >
         Page vierge — ajoutez votre première envie.
       </div>
 
-      <ul v-else class="divide-y divide-dashed divide-stone-300">
+      <ul v-else class="divide-y divide-dashed divide-[#231f1a]/40">
         <li
           v-for="todo in store.todos"
           :key="todo.id"
-          class="px-4 py-3.5 flex items-start justify-between gap-3 hover:bg-amber-50/30 transition-colors"
+          class="px-4 py-3.5 flex items-start justify-between gap-3 hover:bg-[#ede2cc]/50 transition-colors"
         >
           <label class="flex items-start gap-3 flex-1 cursor-pointer select-none min-w-0">
             <input
               type="checkbox"
               :checked="Boolean(todo.is_done)"
               @change="handleToggle(todo)"
-              class="mt-1 h-4 w-4 accent-stone-900 rounded-none border border-stone-800 cursor-pointer shrink-0"
+              class="mt-1 h-4 w-4 accent-[#231f1a] rounded-none border border-[#231f1a] cursor-pointer shrink-0"
             />
             <div class="min-w-0">
               <p
                 class="text-sm leading-snug break-words"
                 :class="
                   todo.is_done
-                    ? 'line-through font-mono text-xs text-stone-400'
-                    : 'font-medium text-stone-900'
+                    ? 'line-through font-mono text-xs text-[#7c705e]'
+                    : 'font-serif font-semibold text-[#1f1b16]'
                 "
               >
                 {{ todo.title }}
               </p>
               <p
                 v-if="todo.created_by_name"
-                class="font-mono text-[10px] uppercase tracking-wider text-stone-400 mt-1"
+                class="font-mono text-[10px] uppercase tracking-wider text-[#6b5e4c] mt-1"
               >
                 par {{ todo.created_by_name }}
               </p>
@@ -129,7 +129,7 @@ async function handleDelete(id) {
             type="button"
             @click="handleDelete(todo.id)"
             aria-label="Supprimer"
-            class="font-mono text-xs text-stone-400 hover:text-rose-600 px-1.5 py-0.5 cursor-pointer shrink-0"
+            class="font-mono text-xs text-[#6b5e4c] hover:text-[#8b2626] px-1.5 py-0.5 cursor-pointer shrink-0"
           >
             [×]
           </button>

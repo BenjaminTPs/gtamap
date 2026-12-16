@@ -11,6 +11,7 @@ import {
   toggleTodo as apiToggleTodo,
   deleteTodo as apiDeleteTodo,
 } from '../services/api.js';
+import { socket } from '../services/socket.js';
 
 const STORAGE_KEY = 'cute_app_active_slug';
 
@@ -23,6 +24,9 @@ export const useCoupleStore = defineStore('couple', () => {
   const todos = ref([]);
   const loading = ref(false);
   const error = ref('');
+  const socketConnected = ref(false);
+
+  let realtimeInitialized = false;
 
   const isAuthenticated = computed(() => Boolean(activeSlug.value));
 
@@ -115,7 +119,7 @@ export const useCoupleStore = defineStore('couple', () => {
         sender_name: data.sender_name,
         created_at: data.created_at,
       },
-      total: data.total,
+      total: Number(data.total) || 0,
     };
     return data;
   }
@@ -131,7 +135,7 @@ export const useCoupleStore = defineStore('couple', () => {
         sender_name: data.sender_name,
         created_at: data.created_at,
       },
-      total: data.total,
+      total: Number(data.total) || 0,
     };
     return data;
   }
@@ -156,7 +160,7 @@ export const useCoupleStore = defineStore('couple', () => {
       title: title.trim(),
       created_by_slug: activeSlug.value,
     });
-    if (data.todo) {
+    if (data.todo && !todos.value.some((t) => t.id === data.todo.id)) {
       todos.value.unshift(data.todo);
     }
   }
@@ -174,6 +178,78 @@ export const useCoupleStore = defineStore('couple', () => {
     todos.value = todos.value.filter((t) => t.id !== id);
   }
 
+  function initRealtime() {
+    if (realtimeInitialized) return;
+    realtimeInitialized = true;
+
+    socket.on('connect', () => {
+      socketConnected.value = true;
+      fetchHome().catch(() => {});
+    });
+
+    socket.on('disconnect', () => {
+      socketConnected.value = false;
+    });
+
+    socket.on('love:sent', (data) => {
+      if (!data) return;
+      love.value = {
+        last: data.last || {
+          id: data.id,
+          sender_slug: data.sender_slug,
+          sender_name: data.sender_name,
+          created_at: data.created_at,
+        },
+        total: Number(data.total) || 0,
+      };
+    });
+
+    socket.on('goodnight:sent', (data) => {
+      if (!data) return;
+      goodnight.value = {
+        last: data.last || {
+          id: data.id,
+          sender_slug: data.sender_slug,
+          sender_name: data.sender_name,
+          created_at: data.created_at,
+        },
+        total: Number(data.total) || 0,
+      };
+    });
+
+    socket.on('mood:updated', ({ user: updatedUser }) => {
+      if (!updatedUser?.slug) return;
+      const index = users.value.findIndex((u) => u.slug === updatedUser.slug);
+      if (index !== -1) {
+        users.value[index] = updatedUser;
+      } else {
+        users.value.push(updatedUser);
+      }
+    });
+
+    socket.on('todo:created', ({ todo }) => {
+      if (!todo?.id) return;
+      if (!todos.value.some((t) => t.id === todo.id)) {
+        todos.value.unshift(todo);
+      }
+    });
+
+    socket.on('todo:toggled', ({ id, is_done }) => {
+      const item = todos.value.find((t) => t.id === id);
+      if (item) {
+        item.is_done = is_done;
+      }
+    });
+
+    socket.on('todo:deleted', ({ id }) => {
+      todos.value = todos.value.filter((t) => t.id !== id);
+    });
+
+    if (!socket.connected) {
+      socket.connect();
+    }
+  }
+
   return {
     activeSlug,
     config,
@@ -183,6 +259,7 @@ export const useCoupleStore = defineStore('couple', () => {
     todos,
     loading,
     error,
+    socketConnected,
     isAuthenticated,
     currentUser,
     partnerUser,
@@ -198,5 +275,6 @@ export const useCoupleStore = defineStore('couple', () => {
     addTodo,
     setTodoDone,
     removeTodo,
+    initRealtime,
   };
 });
