@@ -1,5 +1,8 @@
-import webpush from 'web-push';
+import { createRequire } from 'node:module';
 import pool from '../config/db.js';
+
+const require = createRequire(import.meta.url);
+const webpush = require('web-push');
 
 const publicKey = process.env.VAPID_PUBLIC_KEY;
 const privateKey = process.env.VAPID_PRIVATE_KEY;
@@ -39,9 +42,8 @@ export async function removePushSubscription(endpoint) {
 }
 
 export async function sendPushToPartner(senderUserId, payload) {
-  if (!isPushConfigured) return;
+  if (!isPushConfigured || !payload) return;
 
-  // Envoie à tous les abonnements des autres utilisateurs (ou du partenaire)
   const [rows] = await pool.query(
     `SELECT id, endpoint, p256dh, auth
      FROM push_subscriptions
@@ -49,8 +51,10 @@ export async function sendPushToPartner(senderUserId, payload) {
     [senderUserId]
   );
 
+  if (!rows.length) return;
+
   const body = JSON.stringify(payload);
-  const options = { TTL: 90 * 60 }; // 1h30 de rétention côté push service
+  const options = { TTL: 90 * 60 };
 
   await Promise.all(
     rows.map(async (row) => {
@@ -62,7 +66,6 @@ export async function sendPushToPartner(senderUserId, payload) {
       try {
         await webpush.sendNotification(subscription, body, options);
       } catch (err) {
-        // 404 / 410 = abonnement expiré ou révoqué côté navigateur/APNs
         if (err?.statusCode === 404 || err?.statusCode === 410) {
           await pool.query('DELETE FROM push_subscriptions WHERE id = ?', [row.id]);
         } else {
