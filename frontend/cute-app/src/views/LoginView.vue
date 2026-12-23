@@ -38,7 +38,7 @@ function selectProfile(slug) {
       <div class="border-b-[3px] border-double border-[#231f1a] pb-4">
         <span class="journal-stamp">Accès privé</span>
         <h1 class="text-3xl font-serif font-black text-[#1f1b16] mt-2">
-          Carnet de bord des 🥝
+          Carnet de bord <br> des 🥝
         </h1>
         <p class="font-mono text-xs text-[#5c5142] mt-1">
           {{ step === 'pin' ? 'Saisir le code du couple' : 'Sélectionner un profil' }}

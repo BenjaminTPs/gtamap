@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
 import { RouterLink, useRouter } from 'vue-router';
 import { useCoupleStore } from '../stores/couple.js';
+import PushButton from '../components/PushButton.vue';
 
 const COOLDOWN_SECONDS = 10;
 
@@ -160,14 +161,19 @@ function handleSwitchUser() {
         </h1>
       </div>
 
-      <div class="text-right shrink-0 border-l border-[#231f1a]/40 pl-3">
-        <p class="font-mono text-[11px] font-bold text-[#3b332a]">
+      <div class="text-right shrink-0 border-l border-[#231f1a]/40 pl-3 flex flex-col items-end gap-1">
+        <PushButton
+          compact
+          :auth-token="store.token || ''"
+          :user-id="store.currentUser?.id || null"
+        />
+        <p class="font-mono text-[11px] font-bold text-[#3b332a] leading-tight">
           {{ store.currentUser?.display_name || store.activeSlug }}
         </p>
         <button
           type="button"
           @click="handleSwitchUser"
-          class="font-mono text-[11px] underline underline-offset-4 text-[#5c5142] hover:text-[#1f1b16] cursor-pointer"
+          class="font-mono text-[11px] underline underline-offset-4 text-[#5c5142] hover:text-[#1f1b16] cursor-pointer leading-none"
         >
           changer
         </button>

@@ -1,11 +1,13 @@
 import { Router } from 'express';
 import pool from '../config/db.js';
+import { sendPushToPartner } from '../services/pushService.js';
 
 const router = Router();
 
 router.post('/goodnight', async (req, res) => {
   try {
     let senderId = req.user?.id;
+    let senderName = req.user?.display_name;
 
     if (!senderId) {
       const slug =
@@ -27,6 +29,7 @@ router.post('/goodnight', async (req, res) => {
         return res.status(401).json({ error: 'Utilisateur non identifié' });
       }
       senderId = user.id;
+      senderName = user.display_name;
     }
 
     const [insertResult] = await pool.query(
@@ -57,6 +60,16 @@ router.post('/goodnight', async (req, res) => {
 
     const io = req.app.get('io');
     io?.emit('goodnight:sent', payload);
+
+    const resolvedName = lastGoodnight?.sender_name || senderName || 'Ton partenaire';
+    sendPushToPartner(senderId, {
+      title: 'Carnet de bord',
+      body: `${resolvedName} te souhaite bonne nuit 🌙`,
+      url: '/gtamap/',
+      tag: 'goodnight-ping',
+    }).catch((err) => {
+      console.error('Erreur push /api/goodnight :', err?.message || err);
+    });
 
     res.status(201).json(payload);
   } catch (error) {

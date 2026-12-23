@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import pool from '../config/db.js';
+import { sendPushToPartner } from '../services/pushService.js';
 
 const router = Router();
 
@@ -39,6 +40,15 @@ router.post('/love', async (req, res) => {
 
     const io = req.app.get('io');
     io?.emit('love:sent', payload);
+
+    sendPushToPartner(sender.id, {
+      title: 'Carnet de bord',
+      body: `${sender.display_name} t’envoie un Je t’aime ♥`,
+      url: '/gtamap/',
+      tag: 'love-ping',
+    }).catch((err) => {
+      console.error('Erreur push /api/love :', err?.message || err);
+    });
 
     res.status(201).json(payload);
   } catch (error) {
